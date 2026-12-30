@@ -1,0 +1,86 @@
+# PDF Sanitizer: a web page and an API in front of complydoc.
+#
+#   docker compose up -d --build
+#
+# then open http://localhost:8080. Seven containers, one published port:
+#
+#   web      x1   nginx: serves the page, passes /api to the API pool
+#   api      x2   FastAPI: takes uploads, reports status, serves downloads
+#   worker   x3   takes jobs off the queue and sanitises them with complydoc
+#   cleaner  x1   deletes every file 24 hours after it was uploaded
+#
+# They share one volume, which holds the files and the queue. Every setting below
+# can be changed in a `.env` file next to this one: see .env.example.
+
+name: pdf-sanitizer
+
+x-app: &app
+  build:
+    context: ..
+    dockerfile: server/Dockerfile
+    args:
+      NAME_MODEL: "${NAME_MODEL-veil-mini}"
+  image: pdf-sanitizer-app
+  environment: &app-env
+    MAX_UPLOAD_MB: "${MAX_UPLOAD_MB:-500}"
+    RETENTION_HOURS: "${RETENTION_HOURS:-24}"
+    MAX_PAGES: "${MAX_PAGES:-500}"
+    JOB_TIMEOUT_SECONDS: "${JOB_TIMEOUT_SECONDS:-1800}"
+    MIN_FREE_MB: "${MIN_FREE_MB:-1024}"
+    MAX_QUEUE: "${MAX_QUEUE:-200}"
+  volumes:
+    - data:/data
+  read_only: true
+  tmpfs:
+    - /tmp
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+  logging: &logging
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    image: pdf-sanitizer-web
+    environment:
+      MAX_UPLOAD_MB: "${MAX_UPLOAD_MB:-500}"
+    ports:
+      - "${WEB_BIND:-0.0.0.0}:${WEB_PORT:-8080}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *logging
+
+  api:
+    <<: *app
+    deploy:
+      replicas: ${API_REPLICAS:-2}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  worker:
+    <<: *app
+    command: ["python", "-m", "app.worker"]
+    deploy:
+      replicas: ${WORKERS:-3}
+    # A document too heavy for this is failed with a reason; the worker carries on.
+    mem_limit: "${WORKER_MEMORY:-1536m}"
+    stop_grace_period: 20s
+
+  cleaner:
+    <<: *app
+    command: ["python", "-m", "app.cleaner"]
+
+volumes:
+  data:

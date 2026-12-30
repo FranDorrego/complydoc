@@ -1,0 +1,10 @@
+# What server/Dockerfile reads from the repository root; nothing else is sent.
+**
+!pyproject.toml
+!README.md
+!LICENSE
+!src/complydoc/**
+!server/requirements.txt
+!server/app/**
+src/complydoc/viewer/dist
+**/__pycache__

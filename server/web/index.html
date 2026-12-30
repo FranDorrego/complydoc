@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sanitize your PDF into something safe</title>
+  <meta name="description" content="Free, open source PDF sanitizer. Masks personal data, removes hidden text and metadata, and gives you back a PDF that is safe to share or send to an AI. Files are deleted after 24 hours.">
+  <meta property="og:title" content="Sanitize your PDF into something safe">
+  <meta property="og:description" content="Masks personal data, removes hidden text and metadata. Free and open source, powered by complydoc.">
+  <meta property="og:type" content="website">
+  <link rel="alternate" hreflang="en" href="?lang=en">
+  <link rel="alternate" hreflang="es" href="?lang=es">
+  <link rel="alternate" hreflang="pt" href="?lang=pt">
+  <link rel="alternate" hreflang="x-default" href="./">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <span class="brand">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Zm-1.2 13.6-3.4-3.4 1.4-1.4 2 2 4.4-4.4 1.4 1.4-5.8 5.800Z" fill="currentColor"/></svg>
+      PDF Sanitizer
+    </span>
+    <nav class="langs" aria-label="Language">
+      <button type="button" data-lang="en">EN</button>
+      <button type="button" data-lang="es">ES</button>
+      <button type="button" data-lang="pt">PT</button>
+    </nav>
+  </header>
+
+  <main>
+    <h1 data-i18n="title">Sanitize your PDF into something safe</h1>
+    <p class="lead" data-i18n="lead">Personal data masked, hidden text and metadata removed. Ready to share or to hand to an AI.</p>
+
+    <label class="drop" id="drop" tabindex="0">
+      <input type="file" id="picker" accept="application/pdf,.pdf" multiple hidden>
+      <svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <strong data-i18n="drop">Drop your PDFs here</strong>
+      <span data-i18n="dropHint">or click to choose. Several at once is fine.</span>
+      <small id="limits"></small>
+    </label>
+
+    <ul class="files" id="files" aria-live="polite"></ul>
+
+    <section class="facts">
+      <div><h2 data-i18n="f1t">Masks personal data</h2><p data-i18n="f1">Names, IBANs, cards, tax and ID numbers, emails and phones are painted over.</p></div>
+      <div><h2 data-i18n="f2t">Removes what is hidden</h2><p data-i18n="f2">White text, hidden instructions for AI models and metadata do not survive.</p></div>
+      <div><h2 data-i18n="f3t">Deletes your files</h2><p data-i18n="f3">Everything is erased 24 hours after upload, or the moment you remove it.</p></div>
+    </section>
+
+    <p class="note" data-i18n="note">The result is rebuilt from page images, so its text can no longer be selected. No detector finds everything: review the copy before sharing it when a mistake would matter.</p>
+
+    <details class="api">
+      <summary data-i18n="apiTitle">Use it from the API</summary>
+      <p data-i18n="apiLead">No install, no key. Upload, wait, download.</p>
+      <pre><code id="apiSample"></code></pre>
+      <p><a href="/api/docs" data-i18n="apiDocs">Full API reference</a></p>
+    </details>
+  </main>
+
+  <footer>
+    <a class="logo" href="https://complydoc.io/" target="_blank" rel="noopener" aria-label="complydoc">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="complydoc-dark.svg">
+        <img src="complydoc-light.svg" alt="complydoc" width="130" height="36">
+      </picture>
+    </a>
+    <p>
+      <span data-i18n="creditEngine">Sanitizing by</span>
+      <a href="https://complydoc.io/" target="_blank" rel="noopener">complydoc</a>,
+      <span data-i18n="creditEngine2">the open source project created by</span>
+      <a href="https://github.com/complydoc/complydoc" target="_blank" rel="noopener">Duarte Cardoso</a>.
+    </p>
+    <p>
+      <span data-i18n="creditSite">This page and its API by</span>
+      <a href="https://github.com/FranDorrego" target="_blank" rel="noopener">Franco Dorrego</a>.
+      <a href="https://github.com/FranDorrego/complydoc/tree/main/server" target="_blank" rel="noopener" data-i18n="source">Source code</a>
+    </p>
+  </footer>
+
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+"""The HTTP API: upload a PDF, poll its job, download the sanitised copy.
+
+    POST   /api/jobs?filename=contract.pdf   body: the PDF bytes
+    GET    /api/jobs/{id}
+    GET    /api/jobs/{id}/download
+    DELETE /api/jobs/{id}
+
+A job id is random and unguessable, and it is the only credential: whoever holds it
+can read and delete that job, and nobody can list jobs.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import secrets
+import shutil
+import sqlite3
+from typing import Any
+
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.responses import FileResponse, Response
+from starlette.requests import ClientDisconnect
+
+from app import config, db
+
+app = FastAPI(
+    title="PDF Sanitizer",
+    summary="Upload a PDF, get back a copy that is safe to share. Powered by complydoc.",
+    version="1.0.0",
+    docs_url="/api/docs",
+    redoc_url=None,
+    openapi_url="/api/openapi.json",
+)
+db.init()
+
+_ID = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
+_PDF_MAGIC = b"%PDF-"
+
+
+def _clean_name(raw: str) -> str:
+    name = raw.replace("\\", "/").rsplit("/", 1)[-1]
+    name = "".join(ch for ch in name if ch.isprintable()).strip() or "document.pdf"
+    if not name.lower().endswith(".pdf"):
+        name += ".pdf"
+    return name[:200]
+
+
+def _public(row: sqlite3.Row) -> dict[str, Any]:
+    job: dict[str, Any] = {
+        "id": row["id"],
+        "filename": row["filename"],
+        "size": row["size"],
+        "status": row["status"],
+        "created_at": row["created_at"],
+        "expires_at": row["created_at"] + config.RETENTION_SECONDS,
+    }
+    if row["status"] == "queued":
+        job["position"] = db.position(row["created_at"]) + 1
+    if row["status"] == "failed":
+        job["error"] = row["error"] or "failed"
+    if row["status"] == "done":
+        job["result"] = json.loads(row["result"] or "{}")
+        job["download_url"] = f"/api/jobs/{row['id']}/download"
+    return job
+
+
+def _job(job_id: str) -> sqlite3.Row:
+    row = db.get(job_id) if _ID.match(job_id) else None
+    if row is None:
+        raise HTTPException(404, "No such job. Files are deleted after the retention window.")
+    return row
+
+
+@app.get("/api/health", include_in_schema=False)
+def health() -> dict[str, str]:
+    db.queued_count()
+    return {"status": "ok"}
+
+
+@app.get("/api/config")
+def limits() -> dict[str, int]:
+    """The limits this instance runs with."""
+    return {
+        "max_upload_mb": config.MAX_UPLOAD_MB,
+        "retention_hours": config.RETENTION_HOURS,
+        "max_pages": config.MAX_PAGES,
+    }
+
+
+@app.post("/api/jobs", status_code=201)
+async def create_job(
+    request: Request,
+    filename: str = Query("document.pdf", max_length=300, description="Name of the file."),
+) -> dict[str, Any]:
+    """Upload one PDF as the raw request body and queue it."""
+    declared = request.headers.get("content-length")
+    if declared and declared.isdigit() and int(declared) > config.MAX_UPLOAD_BYTES:
+        raise HTTPException(413, f"The file is larger than {config.MAX_UPLOAD_MB} MB.")
+    if db.queued_count() >= config.MAX_QUEUE:
+        raise HTTPException(503, "The queue is full. Try again in a few minutes.")
+    free = shutil.disk_usage(config.DATA_DIR).free
+    if free < config.MIN_FREE_MB * 1024 * 1024 + int(declared or 0):
+        raise HTTPException(507, "The server is out of space. Try again later.")
+
+    job_id = secrets.token_urlsafe(18)
+    part = config.SCRATCH / f"{job_id}.part"
+    size = 0
+    head = b""
+    try:
+        with part.open("wb") as handle:
+            async for chunk in request.stream():
+                size += len(chunk)
+                if size > config.MAX_UPLOAD_BYTES:
+                    raise HTTPException(413, f"The file is larger than {config.MAX_UPLOAD_MB} MB.")
+                if len(head) < 1024:
+                    head += chunk[: 1024 - len(head)]
+                handle.write(chunk)
+        if _PDF_MAGIC not in head:
+            raise HTTPException(415, "This is not a PDF file.")
+        part.replace(config.INBOX / f"{job_id}.pdf")
+    except ClientDisconnect:
+        part.unlink(missing_ok=True)
+        raise HTTPException(400, "The upload was interrupted.") from None
+    except BaseException:
+        part.unlink(missing_ok=True)
+        raise
+
+    db.add(job_id, _clean_name(filename), size)
+    return _public(_job(job_id))
+
+
+@app.get("/api/jobs/{job_id}")
+def read_job(job_id: str) -> dict[str, Any]:
+    """Where a job stands: queued, processing, done or failed."""
+    return _public(_job(job_id))
+
+
+@app.get("/api/jobs/{job_id}/download")
+def download(job_id: str) -> FileResponse:
+    """The sanitised PDF, once the job is done."""
+    row = _job(job_id)
+    path = config.OUTBOX / f"{job_id}.pdf"
+    if row["status"] != "done" or not path.is_file():
+        raise HTTPException(409, "The file is not ready.")
+    stem = row["filename"][:-4]
+    return FileResponse(
+        path,
+        media_type="application/pdf",
+        filename=f"{stem}-sanitized.pdf",
+        headers={"Cache-Control": "private, no-store"},
+    )
+
+
+@app.delete("/api/jobs/{job_id}", status_code=204)
+def delete_job(job_id: str) -> Response:
+    """Delete a job and its files now, without waiting for the retention window."""
+    _job(job_id)
+    db.delete(job_id)
+    (config.INBOX / f"{job_id}.pdf").unlink(missing_ok=True)
+    (config.OUTBOX / f"{job_id}.pdf").unlink(missing_ok=True)
+    return Response(status_code=204)
