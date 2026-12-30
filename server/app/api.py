@@ -88,6 +88,19 @@ def limits() -> dict[str, int]:
     }
 
 
+@app.get("/api/project", include_in_schema=False)
+def read_project() -> Response:
+    """The engine behind the page: its repository, its stars and the version running here."""
+    import complydoc
+
+    data = {**people.load_repo(), "version": complydoc.__version__, "license": "MIT"}
+    return Response(
+        json.dumps(data),
+        media_type="application/json",
+        headers={"Cache-Control": "public, max-age=3600"},
+    )
+
+
 @app.get("/api/people", include_in_schema=False)
 def read_people() -> Response:
     """GitHub activity of the people behind the page, for its credits."""

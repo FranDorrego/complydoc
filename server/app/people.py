@@ -60,6 +60,8 @@ def avatar_path(login: str) -> Path:
 def refresh() -> int:
     """Fetch what is stale. Returns how many accounts were updated."""
     FOLDER.mkdir(parents=True, exist_ok=True)
+    with contextlib.suppress(OSError, ValueError, KeyError):
+        refresh_repo()
     updated = 0
     for login in LOGINS:
         target = json_path(login)
@@ -79,6 +81,28 @@ def refresh() -> int:
         part.replace(avatar_path(login))
         updated += 1
     return updated
+
+
+REPO = os.environ.get("GITHUB_REPO", "complydoc/complydoc")
+
+
+def refresh_repo() -> None:
+    """Stars and forks of the engine's repository, from GitHub's public API."""
+    target = FOLDER / "_repo.json"
+    if target.is_file() and time.time() - target.stat().st_mtime < REFRESH_SECONDS:
+        return
+    raw = json.loads(_get(f"https://api.github.com/repos/{REPO}"))
+    data = {"repo": REPO, "stars": raw["stargazers_count"], "forks": raw["forks_count"]}
+    part = target.with_suffix(".part")
+    part.write_text(json.dumps(data))
+    part.replace(target)
+
+
+def load_repo() -> dict[str, object]:
+    try:
+        return dict(json.loads((FOLDER / "_repo.json").read_text()))
+    except (OSError, ValueError):
+        return {"repo": REPO}
 
 
 def load() -> list[dict[str, object]]:

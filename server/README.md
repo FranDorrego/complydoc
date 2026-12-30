@@ -107,6 +107,7 @@ Copy `.env.example` to `.env`. Every line is optional.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
+| `SITE_URL` | `https://complydoc.arducloud.com` | Public address, for canonical links, the sitemap and `llms.txt`. |
 | `WEB_PORT` | `8080` | Port published on the host. |
 | `WEB_BIND` | `0.0.0.0` | Address it is published on. `127.0.0.1` behind a reverse proxy. |
 | `API_REPLICAS` | `2` | API containers. |
@@ -196,6 +197,7 @@ server/
     ├── index.html
     ├── src/main.js       uploads, job status, downloads
     ├── src/i18n.js       every string, in English, Spanish and Portuguese
+    ├── scripts/prerender.mjs   one HTML per language, sitemap, robots.txt, llms.txt
     ├── src/styles.css
     └── public/           logos, favicon, robots.txt
 ```
@@ -211,8 +213,21 @@ npm install
 npm run dev        # http://localhost:5173, with /api sent to the stack on :8080
 ```
 
-Fonts are bundled, and the avatars and contribution calendars in the credits are fetched
-by the server and cached, so a visitor's browser loads nothing from other sites.
+The page uses system fonts, and the avatars and contribution calendars in the credits are
+fetched by the server and cached, so a visitor's browser loads nothing from other sites.
+The look (palette, grid, typed line, appear on scroll) follows ArduMaker's fronts.
+
+## Search engines and AI crawlers
+
+`npm run build` ends with `scripts/prerender.mjs`, which writes the page once per language
+(`/`, `/es/`, `/pt/`) with every text already in the HTML, and adds what a crawler reads:
+
+- a title, description, canonical address and `hreflang` alternates per language,
+- Open Graph tags and a share image (`/og.png`),
+- structured data: `WebApplication` (based on complydoc, by its author), `FAQPage`, `HowTo`,
+- `/sitemap.xml`, `/robots.txt` and `/llms.txt`.
+
+Set `SITE_URL` in `.env` to the public address before building: it goes into all of them.
 
 ## Credits and licence
 

@@ -1,7 +1,5 @@
 // Upload each PDF on its own, follow its job, offer the download.
 // Job ids are kept in localStorage so a reload shows the same list until they expire.
-import "@fontsource-variable/bricolage-grotesque";
-import "@fontsource-variable/inter";
 import "./styles.css";
 import { I18N } from "./i18n.js";
 
@@ -20,11 +18,23 @@ const common = () => ({ mb: limits.max_upload_mb, h: limits.retention_hours, pag
 const t = (key, vars) => fill(I18N[lang][key] ?? I18N.en[key] ?? key, { ...common(), ...vars });
 const terr = (code) => fill(I18N[lang].errors[code] ?? I18N[lang].errors.failed, common());
 
+// The address decides the language: / is English, /es/ and /pt/ are the others.
 function pickLanguage() {
-  const asked = new URLSearchParams(location.search).get("lang");
+  const fromPath = location.pathname.split("/")[1];
+  if (fromPath in I18N) return fromPath;
+  // On the root only, send a returning or Spanish/Portuguese visitor to their page.
   const saved = localStorage.getItem("lang");
-  const browser = (navigator.language || "en").slice(0, 2);
-  return [asked, saved, browser].find((code) => code in I18N) || "en";
+  const wanted = saved || (navigator.language || "en").slice(0, 2);
+  if (location.pathname === "/" && wanted !== "en" && wanted in I18N) location.replace(`/${wanted}/`);
+  return "en";
+}
+
+function drawFaq() {
+  $("faq").replaceChildren(...I18N[lang].faq.map(([q, a]) => {
+    const item = el("details");
+    item.append(el("summary", "", q), el("p", "", fill(a, common())));
+    return item;
+  }));
 }
 
 function applyLanguage(code) {
@@ -33,8 +43,9 @@ function applyLanguage(code) {
   document.title = t("pageTitle");
   document.querySelector('meta[name="description"]').content = t("pageDesc");
   document.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
-  document.querySelectorAll(".langs button").forEach((b) =>
-    b.setAttribute("aria-pressed", String(b.dataset.lang === code)));
+  document.querySelectorAll(".langs a").forEach((a) =>
+    a.setAttribute("aria-current", String(a.dataset.lang === code)));
+  drawFaq();
   $("limits").textContent = t("limits");
   $("tags").replaceChildren(...I18N[lang].tags.map((tag) => el("li", "", tag)));
   $("apiSample").textContent =
@@ -233,6 +244,49 @@ function drawPeople() {
   }
 }
 
+// ---- motion: the typed line under the title, and sections that appear on scroll ---------
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function typewriter() {
+  const out = $("typed");
+  let index = 0;
+  let text = I18N[lang].tags[0];
+  out.textContent = text;
+  if (still) return;
+  const tick = () => {
+    const target = I18N[lang].tags[index % I18N[lang].tags.length];
+    let wait = 60;
+    if (text === target) {
+      index += 1;
+      wait = 1600;
+    } else if (target.startsWith(text)) {
+      text = target.slice(0, text.length + 1);
+    } else {
+      text = text.slice(0, -1);
+      wait = 30;
+    }
+    out.textContent = text;
+    setTimeout(tick, wait);
+  };
+  setTimeout(tick, 1600);
+}
+
+function appearOnScroll() {
+  const targets = document.querySelectorAll(".block > *, .cards > *, .steps3 > *, .person, .flow .gate");
+  if (still || typeof IntersectionObserver === "undefined") return;
+  const seen = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.replace("por-aparecer", "ya-aparecio");
+      seen.unobserve(entry.target);
+    }
+  }, { rootMargin: "0px 0px -10% 0px" });
+  targets.forEach((node, i) => {
+    node.classList.add("por-aparecer");
+    node.style.transitionDelay = `${(i % 3) * 60}ms`;
+    seen.observe(node);
+  });
+}
+
 // ---- wiring -----------------------------------------------------------------------------
 const drop = $("box");
 const picker = $("picker");
@@ -250,14 +304,21 @@ window.addEventListener("drop", (e) => {
   if (e.dataTransfer?.files.length) add(e.dataTransfer.files);
 });
 
-document.querySelectorAll(".langs button").forEach((b) => {
-  b.onclick = () => { localStorage.setItem("lang", b.dataset.lang); applyLanguage(b.dataset.lang); };
+document.querySelectorAll(".langs a").forEach((a) => {
+  a.addEventListener("click", () => localStorage.setItem("lang", a.dataset.lang));
 });
-
 applyLanguage(pickLanguage());
+typewriter();
+appearOnScroll();
 fetch("/api/config")
   .then((res) => (res.ok ? res.json() : limits))
   .then((data) => { limits = data; applyLanguage(lang); })
+  .catch(() => {});
+fetch("/api/project")
+  .then((res) => (res.ok ? res.json() : {}))
+  .then((repo) => {
+    if (repo.stars) $("repo").textContent = `complydoc/complydoc · ★ ${repo.stars} · v${repo.version} · MIT`;
+  })
   .catch(() => {});
 fetch("/api/people")
   .then((res) => (res.ok ? res.json() : []))

@@ -5,15 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sanitize your PDF into something safe</title>
   <meta name="description" content="Free, open source PDF sanitizer. Masks personal data, removes hidden text and metadata, and gives you back a PDF that is safe to share or send to an AI. Files are deleted after 24 hours.">
-  <meta property="og:title" content="Sanitize your PDF into something safe">
-  <meta property="og:description" content="Masks personal data, removes hidden text and metadata. Free and open source, powered by complydoc.">
-  <meta property="og:type" content="website">
   <meta name="theme-color" content="#f5f2ea" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0c0f1c" media="(prefers-color-scheme: dark)">
-  <link vite-ignore rel="alternate" hreflang="en" href="?lang=en">
-  <link vite-ignore rel="alternate" hreflang="es" href="?lang=es">
-  <link vite-ignore rel="alternate" hreflang="pt" href="?lang=pt">
-  <link vite-ignore rel="alternate" hreflang="x-default" href="./">
+  <!--seo-->
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -21,15 +15,18 @@
 
   <div class="screen">
   <header class="top wrap">
-    <a class="brand" href="/">
-      <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect width="24" height="24" rx="7" fill="currentColor"/><path d="M12 4.5 6.5 6.600v4.200c0 3.5 2.3 6.5 5.5 7.7 3.2-1.2 5.5-4.2 5.5-7.700V6.600L12 4.500Zm-.80 9.9-2.5-2.5 1.1-1.1 1.4 1.4 3.2-3.2 1.1 1.1-4.3 4.300Z" class="brand-mark"/></svg>
-      PDF Sanitizer
+    <a class="brand" href="/" aria-label="complydoc PDF Sanitizer">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="/complydoc-dark.svg">
+        <img src="/complydoc-light.svg" alt="complydoc" width="116" height="32">
+      </picture>
+      <span>PDF Sanitizer</span>
     </a>
     <div class="top-right">
       <nav class="langs" aria-label="Language">
-        <button type="button" data-lang="en">EN</button>
-        <button type="button" data-lang="es">ES</button>
-        <button type="button" data-lang="pt">PT</button>
+        <a data-lang="en" href="/" hreflang="en">EN</a>
+        <a data-lang="es" href="/es/" hreflang="es">ES</a>
+        <a data-lang="pt" href="/pt/" hreflang="pt">PT</a>
       </nav>
       <a class="api-link" href="/api/docs">API</a>
       <a class="gh" href="https://github.com/FranDorrego/complydoc" target="_blank" rel="noopener" aria-label="GitHub">
@@ -41,6 +38,7 @@
   <main class="hero wrap">
     <div class="hero-copy">
       <h1><span data-i18n="title1">Sanitize your PDF into something</span> <em data-i18n="title2">safe</em></h1>
+      <p class="typed" aria-hidden="true"><span id="typed"></span><i></i></p>
       <p class="lead" data-i18n="lead"></p>
     </div>
 
@@ -56,6 +54,7 @@
       <small id="limits"></small>
     </div>
   </main>
+  <svg class="scroll-hint" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </div>
 
   <!-- The same PDF on both sides of the line: as it is on the left, sanitised on the right. -->
@@ -86,6 +85,7 @@
       <div><strong>2.3%</strong><span data-i18n="stat2"></span></div>
       <div><strong>7</strong><span data-i18n="stat3"></span></div>
       <a class="link" href="https://complydoc.io/models/" target="_blank" rel="noopener"><span data-i18n="statSource"></span> →</a>
+      <a class="link repo" id="repo" href="https://github.com/complydoc/complydoc" target="_blank" rel="noopener">complydoc/complydoc · MIT</a>
     </div>
   </section>
 
@@ -109,6 +109,11 @@
       </p>
     </div>
     <pre class="term"><code id="apiSample"></code></pre>
+  </section>
+
+  <section class="wrap block faq">
+    <h2 data-i18n="faqTitle"></h2>
+    <div id="faq"></div>
   </section>
 
   <section class="people">
