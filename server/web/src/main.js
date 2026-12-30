@@ -27,22 +27,6 @@ function pickLanguage() {
   return [asked, saved, browser].find((code) => code in I18N) || "en";
 }
 
-function apiSample() {
-  const o = location.origin;
-  const line = (cls, text) => { const s = document.createElement("span"); s.className = cls; s.textContent = text; return s; };
-  const code = $("apiSample");
-  code.textContent = "";
-  code.append(
-    line("c", "# 1. upload\n"),
-    "curl -X POST --data-binary @contract.pdf \\\n  ", line("s", `"${o}/api/jobs?filename=contract.pdf"`), "\n",
-    line("c", '# → {"id": "…", "status": "queued", …}\n\n'),
-    line("c", '# 2. poll until "status" is "done"\n'),
-    "curl ", line("s", `${o}/api/jobs/ID`), "\n\n",
-    line("c", "# 3. download\n"),
-    "curl -o safe.pdf ", line("s", `${o}/api/jobs/ID/download`),
-  );
-}
-
 function applyLanguage(code) {
   lang = code;
   document.documentElement.lang = code;
@@ -52,7 +36,6 @@ function applyLanguage(code) {
   document.querySelectorAll(".langs button").forEach((b) =>
     b.setAttribute("aria-pressed", String(b.dataset.lang === code)));
   $("limits").textContent = t("limits");
-  apiSample();
   items.forEach(render);
 }
 
@@ -60,10 +43,6 @@ function applyLanguage(code) {
 function bytes(n) {
   if (n < 1024 * 1024) return `${Math.max(1, Math.round(n / 1024))} KB`;
   return `${(n / 1024 / 1024).toFixed(n < 10 * 1024 * 1024 ? 1 : 0)} MB`;
-}
-function remaining(expiresAt) {
-  const minutes = Math.max(0, Math.round((expiresAt * 1000 - Date.now()) / 60000));
-  return minutes >= 60 ? `${Math.round(minutes / 60)} h` : `${minutes} min`;
 }
 
 // ---- list -----------------------------------------------------------------------
@@ -73,8 +52,7 @@ function statusText(item) {
   if (item.state === "processing") return t("processing");
   if (item.state === "failed") return terr(item.error);
   const r = item.job.result || {};
-  const text = t("doneShort", { masked: r.masked ?? 0, pages: r.pages ?? "?", size: bytes(r.output_size ?? 0) });
-  return `${text} · ${t("expires", { t: remaining(item.job.expires_at) })}`;
+  return t("doneShort", { masked: r.masked ?? 0, pages: r.pages ?? "?", size: bytes(r.output_size ?? 0) });
 }
 
 function el(tag, cls, text) {
@@ -90,11 +68,11 @@ function render(item) {
     $("files").prepend(item.el);
   }
   const li = item.el;
-  li.className = `file ${item.state}`;
+  const working = item.state === "queued" || item.state === "processing";
+  li.className = `file ${item.state}${working ? " working" : ""}`;
   li.textContent = "";
 
   const done = item.state === "done";
-  li.append(el("span", "badge", done ? "✓" : item.state === "failed" ? "!" : "PDF"));
   const name = el("span", "name", item.name);
   name.title = item.name;
   li.append(name, el("span", "status", statusText(item)));
@@ -113,33 +91,12 @@ function render(item) {
   actions.append(x);
   li.append(actions);
 
-  // Three steps: upload, sanitise, ready.
-  const stage = { uploading: 0, queued: 1, processing: 1, done: 3 }[item.state] ?? 0;
-  const steps = el("div", "steps");
-  ["stepUpload", "stepClean", "stepReady"].forEach((key, index) => {
-    const live = index === stage && item.state !== "uploading";
-    const step = el("span", `step${index < stage ? " full" : ""}${live ? " live" : ""}`);
-    const track = el("i");
-    const barFill = el("b");
-    if (index === 0 && item.state === "uploading") barFill.style.width = `${item.progress}%`;
-    track.append(barFill);
-    step.append(track, t(key));
-    steps.append(step);
-  });
-  li.append(steps);
-
-  if (done) {
-    const r = item.job.result || {};
-    const chips = el("div", "chips");
-    for (const [label, count] of Object.entries(r.categories || {}).slice(0, 8)) {
-      const chip = el("span", "chip", I18N[lang].cats[label] ?? label);
-      chip.append(" ", el("b", "", `×${count}`));
-      chips.append(chip);
-    }
-    if (!r.masked) chips.append(el("span", "chip warn", t("nothing")));
-    if ((r.unscanned || []).includes("person_name")) chips.append(el("span", "chip warn", t("doneNoNames")));
-    li.append(chips);
-  }
+  const bar = el("span", "bar");
+  const barFill = el("b");
+  if (item.state === "uploading") barFill.style.width = `${item.progress}%`;
+  bar.append(barFill);
+  li.append(bar);
+  $("box").classList.toggle("has-files", items.length > 0);
 }
 
 function save() {
@@ -152,6 +109,7 @@ function remove(item) {
   if (item.job) fetch(`/api/jobs/${item.job.id}`, { method: "DELETE" }).catch(() => {});
   item.el?.remove();
   items.splice(items.indexOf(item), 1);
+  $("box").classList.toggle("has-files", items.length > 0);
   save();
 }
 
@@ -191,7 +149,7 @@ function upload(item) {
     if (!e.lengthComputable || item.removed) return;
     item.progress = Math.round((e.loaded / e.total) * 100);
     item.el.querySelector(".status").textContent = statusText(item);
-    item.el.querySelector(".step b").style.width = `${item.progress}%`;
+    item.el.querySelector(".bar b").style.width = `${item.progress}%`;
   };
   xhr.onloadend = () => {
     uploading -= 1;
@@ -249,27 +207,11 @@ async function restore() {
   save();
 }
 
-// ---- the hero animation ---------------------------------------------------------------
-function runDemo() {
-  const demo = $("demo");
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return demo.classList.add("on");
-  const cycle = () => {
-    demo.classList.remove("off");
-    demo.classList.add("on");
-    setTimeout(() => {
-      demo.classList.add("off");
-      demo.classList.remove("on");
-      setTimeout(cycle, 1100);
-    }, 6500);
-  };
-  setTimeout(cycle, 600);
-}
-
 // ---- wiring -----------------------------------------------------------------------------
-const drop = $("drop");
+const drop = $("box");
 const picker = $("picker");
 picker.onchange = () => { add(picker.files); picker.value = ""; };
-drop.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); picker.click(); } };
+$("drop").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); picker.click(); } };
 // The whole page is a drop target; the box lights up wherever the file is held.
 let depth = 0;
 window.addEventListener("dragenter", (e) => { e.preventDefault(); depth += 1; drop.classList.add("over"); });
@@ -285,15 +227,8 @@ window.addEventListener("drop", (e) => {
 document.querySelectorAll(".langs button").forEach((b) => {
   b.onclick = () => { localStorage.setItem("lang", b.dataset.lang); applyLanguage(b.dataset.lang); };
 });
-$("copy").onclick = async () => {
-  await navigator.clipboard.writeText($("apiSample").textContent).catch(() => {});
-  $("copy").textContent = t("copied");
-  setTimeout(() => ($("copy").textContent = t("copy")), 1500);
-};
-setInterval(() => items.filter((i) => i.state === "done").forEach(render), 60000);
 
 applyLanguage(pickLanguage());
-runDemo();
 fetch("/api/config")
   .then((res) => (res.ok ? res.json() : limits))
   .then((data) => { limits = data; applyLanguage(lang); })

@@ -21,8 +21,8 @@ from pathlib import Path
 from app import config
 
 _DPI = 150  # what complydoc renders at
-_RUN_BYTES = 200 * 1024 * 1024  # page images held in memory for one run
-_RUN_PAGES = 40
+_RUN_PAGES = config.RUN_PAGES
+_RUN_BYTES = _RUN_PAGES * 8 * 1024 * 1024  # page images held in memory for one run
 
 
 class JobError(Exception):
@@ -41,7 +41,7 @@ def _plan(reader: object) -> list[list[int]]:
     used = 0
     for index, page in enumerate(reader.pages):  # type: ignore[attr-defined]
         cost = _page_bytes(page)
-        if cost > 2 * _RUN_BYTES:
+        if cost > config.MAX_PAGE_MB * 1024 * 1024:
             raise JobError("page_too_large")
         if current and (used + cost > _RUN_BYTES or len(current) >= _RUN_PAGES):
             runs.append(current)

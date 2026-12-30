@@ -57,8 +57,8 @@ browser ──► web (nginx :8080) ──► /            static page (web/)
 - **The queue is a SQLite file** on the shared volume. Claiming a job is one atomic
   statement, so there is no broker to run.
 - **Each job runs in a child process.** A PDF that exhausts memory or hangs is failed
-  with a reason and the worker carries on. Long documents are sanitised in runs of
-  pages and joined, so memory stays bounded whatever the upload size.
+  with a reason and the worker carries on. Long documents are sanitised ten pages
+  at a time and joined, so memory stays bounded whatever the upload size.
 - **It looks after itself.** Containers restart on failure, logs rotate, uploads are
   refused when the disk or the queue is full, uploads are rate limited per address,
   and the original upload is deleted as soon as its copy is ready.
@@ -111,7 +111,7 @@ Copy `.env.example` to `.env`. Every line is optional.
 | `WEB_BIND` | `0.0.0.0` | Address it is published on. `127.0.0.1` behind a reverse proxy. |
 | `API_REPLICAS` | `2` | API containers. |
 | `WORKERS` | `3` | Processing containers. |
-| `WORKER_MEMORY` | `1536m` | Memory one worker may use. |
+| `WORKER_MEMORY` | `2g` | Memory one worker may use. |
 | `MAX_UPLOAD_MB` | `500` | Largest upload. |
 | `MAX_PAGES` | `500` | Longest document. |
 | `RETENTION_HOURS` | `24` | Hours a file is kept after upload. |
@@ -120,8 +120,9 @@ Copy `.env.example` to `.env`. Every line is optional.
 | `MAX_QUEUE` | `200` | Uploads are refused above this many waiting jobs. |
 | `NAME_MODEL` | `veil-mini` | Model that finds names. Empty builds without it. |
 
-Sizing: each busy worker uses up to about 1 GB, the rest of the stack under 150 MB.
-A 4 GB machine runs the defaults; on 2 GB set `WORKERS=1`. Leave disk for the uploads
+Sizing: a busy worker uses about 0.9 GB for a short PDF and 1.2 GB for a long one
+(measured at 380 pages); the rest of the stack stays under 150 MB. A 4 GB machine runs
+the defaults; on 2 GB set `WORKERS=1`. Leave disk for the uploads
 you expect in a day: an upload is deleted once its copy is ready, the copy after 24 hours.
 
 ## Deploy on an ArduMaker VPS

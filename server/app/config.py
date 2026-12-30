@@ -23,6 +23,10 @@ RETENTION_SECONDS = RETENTION_HOURS * 3600
 
 # A sanitised PDF is rebuilt from page images, so cost grows with the page count.
 MAX_PAGES = _int("MAX_PAGES", 500)
+# Pages sanitised together. Memory grows with this, speed barely does.
+RUN_PAGES = _int("RUN_PAGES", 10)
+# A single page that would render to more than this is refused.
+MAX_PAGE_MB = _int("MAX_PAGE_MB", 400)
 JOB_TIMEOUT_SECONDS = _int("JOB_TIMEOUT_SECONDS", 1800)
 # A job whose worker died is retried once, then failed.
 MAX_ATTEMPTS = _int("MAX_ATTEMPTS", 2)

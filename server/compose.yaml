@@ -75,7 +75,7 @@ services:
     deploy:
       replicas: ${WORKERS:-3}
     # A document too heavy for this is failed with a reason; the worker carries on.
-    mem_limit: "${WORKER_MEMORY:-1536m}"
+    mem_limit: "${WORKER_MEMORY:-2g}"
     stop_grace_period: 20s
 
   cleaner:
