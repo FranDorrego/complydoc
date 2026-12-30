@@ -12,7 +12,7 @@ import signal
 import threading
 import time
 
-from app import config, db
+from app import config, db, people
 
 log = logging.getLogger("cleaner")
 _stop = threading.Event()
@@ -60,6 +60,11 @@ def main() -> None:
             sweep()
         except Exception:
             log.exception("sweep failed")
+        try:
+            if people.refresh():
+                log.info("refreshed GitHub activity")
+        except Exception as exc:
+            log.warning("GitHub activity not refreshed: %s", exc)
         _stop.wait(config.CLEAN_INTERVAL_SECONDS)
 
 

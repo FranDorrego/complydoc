@@ -36,6 +36,11 @@ function applyLanguage(code) {
   document.querySelectorAll(".langs button").forEach((b) =>
     b.setAttribute("aria-pressed", String(b.dataset.lang === code)));
   $("limits").textContent = t("limits");
+  $("tags").replaceChildren(...I18N[lang].tags.map((tag) => el("li", "", tag)));
+  $("apiSample").textContent =
+    `curl -X POST --data-binary @contract.pdf \\\n  "${location.origin}/api/jobs?filename=contract.pdf"\n\n` +
+    `curl ${location.origin}/api/jobs/ID\n\ncurl -o safe.pdf ${location.origin}/api/jobs/ID/download`;
+  drawPeople();
   items.forEach(render);
 }
 
@@ -207,6 +212,27 @@ async function restore() {
   save();
 }
 
+// ---- people: a year of GitHub activity under each card -------------------------------
+let people = [];
+function drawPeople() {
+  for (const card of document.querySelectorAll(".person")) {
+    const data = people.find((p) => p.login.toLowerCase() === card.dataset.login.toLowerCase());
+    card.classList.toggle("has-graph", Boolean(data));
+    if (!data) continue;
+    card.querySelector(".total").textContent = t("contribs", { n: data.total.toLocaleString(lang) });
+    const cal = card.querySelector(".cal");
+    cal.textContent = "";
+    // Columns are weeks, Sunday first: pad the first week down to the right row.
+    const offset = new Date(`${data.days[0][0]}T00:00:00Z`).getUTCDay();
+    for (let i = 0; i < offset; i += 1) cal.append(el("i", "pad"));
+    for (const [date, level] of data.days) {
+      const cell = el("i", `l${level}`);
+      cell.title = date;
+      cal.append(cell);
+    }
+  }
+}
+
 // ---- wiring -----------------------------------------------------------------------------
 const drop = $("box");
 const picker = $("picker");
@@ -232,5 +258,9 @@ applyLanguage(pickLanguage());
 fetch("/api/config")
   .then((res) => (res.ok ? res.json() : limits))
   .then((data) => { limits = data; applyLanguage(lang); })
+  .catch(() => {});
+fetch("/api/people")
+  .then((res) => (res.ok ? res.json() : []))
+  .then((data) => { people = data; drawPeople(); })
   .catch(() => {});
 restore();

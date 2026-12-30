@@ -22,7 +22,7 @@ from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, Response
 from starlette.requests import ClientDisconnect
 
-from app import config, db
+from app import config, db, people
 
 app = FastAPI(
     title="PDF Sanitizer",
@@ -86,6 +86,27 @@ def limits() -> dict[str, int]:
         "retention_hours": config.RETENTION_HOURS,
         "max_pages": config.MAX_PAGES,
     }
+
+
+@app.get("/api/people", include_in_schema=False)
+def read_people() -> Response:
+    """GitHub activity of the people behind the page, for its credits."""
+    return Response(
+        json.dumps(people.load()),
+        media_type="application/json",
+        headers={"Cache-Control": "public, max-age=3600"},
+    )
+
+
+@app.get("/api/people/{login}/avatar", include_in_schema=False)
+def read_avatar(login: str) -> FileResponse:
+    known = {name.lower() for name in people.LOGINS}
+    path = people.avatar_path(login)
+    if login.lower() not in known or not path.is_file():
+        raise HTTPException(404, "No such person.")
+    return FileResponse(
+        path, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=86400"}
+    )
 
 
 @app.post("/api/jobs", status_code=201)

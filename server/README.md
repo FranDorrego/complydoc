@@ -42,7 +42,7 @@ One command starts seven containers that share one volume and publish one port:
 | `web` | 1 | nginx. Serves the page and passes `/api` to the API pool. The only published port. |
 | `api` | 2 | FastAPI. Takes uploads, reports job status, serves downloads. |
 | `worker` | 3 | Takes jobs off the queue and sanitises them, one PDF at a time each. |
-| `cleaner` | 1 | Deletes every file 24 hours after upload. Requeues jobs whose worker died. |
+| `cleaner` | 1 | Deletes every file 24 hours after upload. Requeues jobs whose worker died. Refreshes the GitHub activity shown in the credits. |
 
 ```text
 browser ──► web (nginx :8080) ──► /            static page (web/)
@@ -189,6 +189,7 @@ server/
 │   ├── worker.py         processing loop
 │   ├── sanitize.py       one PDF through complydoc
 │   ├── cleaner.py        retention and recovery
+│   ├── people.py         GitHub activity of the two authors, cached for the page
 │   ├── db.py             the queue
 │   └── config.py         settings
 └── web/                  the page: plain HTML, CSS and JS, bundled by Vite
@@ -210,7 +211,8 @@ npm install
 npm run dev        # http://localhost:5173, with /api sent to the stack on :8080
 ```
 
-Fonts are bundled, so the page loads nothing from other sites.
+Fonts are bundled, and the avatars and contribution calendars in the credits are fetched
+by the server and cached, so a visitor's browser loads nothing from other sites.
 
 ## Credits and licence
 
