@@ -23,8 +23,8 @@ _ORPHAN_GRACE_SECONDS = 2 * 3600
 def sweep() -> None:
     expired = db.expire()
     for job_id in expired:
-        (config.INBOX / f"{job_id}.pdf").unlink(missing_ok=True)
-        (config.OUTBOX / f"{job_id}.pdf").unlink(missing_ok=True)
+        (config.upload(job_id)).unlink(missing_ok=True)
+        (config.output(job_id)).unlink(missing_ok=True)
 
     requeued, failed = db.recover_stale()
 

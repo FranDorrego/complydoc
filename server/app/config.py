@@ -39,6 +39,27 @@ MIN_FREE_MB = _int("MIN_FREE_MB", 1024)
 CLEAN_INTERVAL_SECONDS = _int("CLEAN_INTERVAL_SECONDS", 300)
 
 
+# What each tool accepts. `redact` is the PDF sanitiser; the others are complydoc's
+# other ways of making a document safe to pass on.
+_DOCUMENTS = (".docx", ".xlsx", ".pptx", ".html", ".htm", ".md", ".txt", ".eml")
+MODES: dict[str, tuple[str, ...]] = {
+    "redact": (".pdf",),
+    "text": (".pdf", *_DOCUMENTS),
+    "copy": _DOCUMENTS,
+    "audit": (".pdf", *_DOCUMENTS),
+}
+
+
+def upload(job_id: str) -> Path:
+    """Where a job's upload is kept until it has been processed."""
+    return INBOX / f"{job_id}.bin"
+
+
+def output(job_id: str) -> Path:
+    """Where a job's result is kept until it expires."""
+    return OUTBOX / f"{job_id}.bin"
+
+
 def ensure_dirs() -> None:
     for folder in (INBOX, OUTBOX, SCRATCH):
         folder.mkdir(parents=True, exist_ok=True)

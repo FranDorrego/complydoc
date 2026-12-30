@@ -1,6 +1,6 @@
-"""The HTTP API: upload a PDF, poll its job, download the sanitised copy.
+"""The HTTP API: upload a file, poll its job, download the result.
 
-    POST   /api/jobs?filename=contract.pdf   body: the PDF bytes
+    POST   /api/jobs?filename=contract.pdf&mode=redact   body: the file's bytes
     GET    /api/jobs/{id}
     GET    /api/jobs/{id}/download
     DELETE /api/jobs/{id}
@@ -41,9 +41,11 @@ _PDF_MAGIC = b"%PDF-"
 def _clean_name(raw: str) -> str:
     name = raw.replace("\\", "/").rsplit("/", 1)[-1]
     name = "".join(ch for ch in name if ch.isprintable()).strip() or "document.pdf"
-    if not name.lower().endswith(".pdf"):
-        name += ".pdf"
-    return name[:200]
+    return name[-200:]
+
+
+def _extension(name: str) -> str:
+    return "." + name.rsplit(".", 1)[-1].lower() if "." in name else ""
 
 
 def _public(row: sqlite3.Row) -> dict[str, Any]:
@@ -51,6 +53,7 @@ def _public(row: sqlite3.Row) -> dict[str, Any]:
         "id": row["id"],
         "filename": row["filename"],
         "size": row["size"],
+        "mode": row["mode"],
         "status": row["status"],
         "created_at": row["created_at"],
         "expires_at": row["created_at"] + config.RETENTION_SECONDS,
@@ -79,9 +82,10 @@ def health() -> dict[str, str]:
 
 
 @app.get("/api/config")
-def limits() -> dict[str, int]:
+def limits() -> dict[str, Any]:
     """The limits this instance runs with."""
     return {
+        "modes": {mode: list(extensions) for mode, extensions in config.MODES.items()},
         "max_upload_mb": config.MAX_UPLOAD_MB,
         "retention_hours": config.RETENTION_HOURS,
         "max_pages": config.MAX_PAGES,
@@ -126,8 +130,23 @@ def read_avatar(login: str) -> FileResponse:
 async def create_job(
     request: Request,
     filename: str = Query("document.pdf", max_length=300, description="Name of the file."),
+    mode: str = Query(
+        "redact",
+        description=(
+            "What to do with the file. `redact`: a PDF rebuilt with identifiers covered. "
+            "`text`: the document's text with identifiers masked and hidden text removed. "
+            "`copy`: a Word, Excel, PowerPoint, HTML, email or text file with identifiers "
+            "masked in place. `audit`: complydoc's full report on the file, as JSON."
+        ),
+    ),
 ) -> dict[str, Any]:
-    """Upload one PDF as the raw request body and queue it."""
+    """Upload one file as the raw request body and queue it."""
+    name = _clean_name(filename)
+    if mode not in config.MODES:
+        raise HTTPException(422, f"Unknown mode. Use one of: {', '.join(config.MODES)}.")
+    if _extension(name) not in config.MODES[mode]:
+        accepted = ", ".join(config.MODES[mode])
+        raise HTTPException(415, f"This tool takes {accepted} files.")
     declared = request.headers.get("content-length")
     if declared and declared.isdigit() and int(declared) > config.MAX_UPLOAD_BYTES:
         raise HTTPException(413, f"The file is larger than {config.MAX_UPLOAD_MB} MB.")
@@ -150,9 +169,11 @@ async def create_job(
                 if len(head) < 1024:
                     head += chunk[: 1024 - len(head)]
                 handle.write(chunk)
-        if _PDF_MAGIC not in head:
+        if _extension(name) == ".pdf" and _PDF_MAGIC not in head:
             raise HTTPException(415, "This is not a PDF file.")
-        part.replace(config.INBOX / f"{job_id}.pdf")
+        if _extension(name) in (".docx", ".xlsx", ".pptx") and not head.startswith(b"PK"):
+            raise HTTPException(415, "This is not an Office file.")
+        part.replace(config.upload(job_id))
     except ClientDisconnect:
         part.unlink(missing_ok=True)
         raise HTTPException(400, "The upload was interrupted.") from None
@@ -160,7 +181,7 @@ async def create_job(
         part.unlink(missing_ok=True)
         raise
 
-    db.add(job_id, _clean_name(filename), size)
+    db.add(job_id, name, size, mode)
     return _public(_job(job_id))
 
 
@@ -172,17 +193,17 @@ def read_job(job_id: str) -> dict[str, Any]:
 
 @app.get("/api/jobs/{job_id}/download")
 def download(job_id: str) -> FileResponse:
-    """The sanitised PDF, once the job is done."""
+    """The result, once the job is done: a PDF, a text file, a clean copy or a report."""
     row = _job(job_id)
-    path = config.OUTBOX / f"{job_id}.pdf"
+    path = config.output(job_id)
     if row["status"] != "done" or not path.is_file():
         raise HTTPException(409, "The file is not ready.")
-    stem = row["filename"][:-4]
+    result = json.loads(row["result"] or "{}")
     return FileResponse(
         path,
-        media_type="application/pdf",
-        filename=f"{stem}-sanitized.pdf",
-        headers={"Cache-Control": "private, no-store"},
+        media_type=result.get("media_type", "application/pdf"),
+        filename=result.get("output_name", "sanitized.pdf"),
+        headers={"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"},
     )
 
 
@@ -191,6 +212,6 @@ def delete_job(job_id: str) -> Response:
     """Delete a job and its files now, without waiting for the retention window."""
     _job(job_id)
     db.delete(job_id)
-    (config.INBOX / f"{job_id}.pdf").unlink(missing_ok=True)
-    (config.OUTBOX / f"{job_id}.pdf").unlink(missing_ok=True)
+    (config.upload(job_id)).unlink(missing_ok=True)
+    (config.output(job_id)).unlink(missing_ok=True)
     return Response(status_code=204)

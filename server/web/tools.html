@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sanitize your PDF into something safe</title>
+  <meta name="description" content="Free, open source PDF sanitizer. Masks personal data, removes hidden text and metadata, and gives you back a PDF that is safe to share or send to an AI. Files are deleted after 24 hours.">
+  <meta name="theme-color" content="#f5f2ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0c0f1c" media="(prefers-color-scheme: dark)">
+  <!--seo-->
+  <script src="/theme.js"></script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body class="tools-page">
+  <div class="glow" aria-hidden="true"></div>
+
+  <header class="top wrap">
+    <a class="brand" href="/" aria-label="complydoc PDF Sanitizer">
+      <img class="logo on-light" src="/complydoc-light.svg" alt="complydoc" width="116" height="32">
+      <img class="logo on-dark" src="/complydoc-dark.svg" alt="" width="116" height="32">
+      <span>PDF Sanitizer</span>
+    </a>
+    <div class="top-right">
+      <a class="api-link nav-tools" href="/tools/" data-href="tools/" data-i18n="navTools">Herramientas</a>
+      <a class="api-link" href="/api/docs">API</a>
+      <nav class="langs" aria-label="Idioma">
+        <a data-lang="es" href="/" hreflang="es">ES</a>
+        <a data-lang="en" href="/en/" hreflang="en">EN</a>
+        <a data-lang="pt" href="/pt/" hreflang="pt">PT</a>
+      </nav>
+      <button type="button" class="gh" id="theme">
+        <svg class="t-system" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M4 5h16v11H4zM9 20h6M12 16v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg class="t-light" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <svg class="t-dark" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      </button>
+      <a class="gh" href="https://github.com/complydoc/complydoc" target="_blank" rel="noopener" aria-label="GitHub">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="tools-head">
+      <h1 data-i18n="toolsTitle"></h1>
+      <p class="lead" data-i18n="toolsLead"></p>
+    </section>
+    <section class="tools">
+      <article class="tool">
+        <div class="tool-copy">
+          <code>clean_document(redact=True)</code>
+          <h2 data-i18n="tool_redact_t"></h2>
+          <p data-i18n="tool_redact"></p>
+        </div>
+        <div class="box" data-mode="redact">
+          <label class="drop" tabindex="0">
+            <input type="file" class="picker" multiple hidden>
+            <span class="drop-icon"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <strong data-i18n="dropAny"></strong>
+            <span class="drop-hint" data-i18n="dropHint"></span>
+          </label>
+          <ul class="files" aria-live="polite"></ul>
+          <small class="limits"></small>
+        </div>
+      </article>
+      <article class="tool">
+        <div class="tool-copy">
+          <code>cd.load()</code>
+          <h2 data-i18n="tool_text_t"></h2>
+          <p data-i18n="tool_text"></p>
+        </div>
+        <div class="box" data-mode="text">
+          <label class="drop" tabindex="0">
+            <input type="file" class="picker" multiple hidden>
+            <span class="drop-icon"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <strong data-i18n="dropAny"></strong>
+            <span class="drop-hint" data-i18n="dropHint"></span>
+          </label>
+          <div class="paste">
+            <textarea rows="3" data-i18n-placeholder="pastePlaceholder"></textarea>
+            <button type="button" class="btn" data-i18n="pasteButton"></button>
+          </div>
+          <ul class="files" aria-live="polite"></ul>
+          <small class="limits"></small>
+        </div>
+      </article>
+      <article class="tool">
+        <div class="tool-copy">
+          <code>cd.clean_document()</code>
+          <h2 data-i18n="tool_copy_t"></h2>
+          <p data-i18n="tool_copy"></p>
+        </div>
+        <div class="box" data-mode="copy">
+          <label class="drop" tabindex="0">
+            <input type="file" class="picker" multiple hidden>
+            <span class="drop-icon"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <strong data-i18n="dropAny"></strong>
+            <span class="drop-hint" data-i18n="dropHint"></span>
+          </label>
+          <ul class="files" aria-live="polite"></ul>
+          <small class="limits"></small>
+        </div>
+      </article>
+      <article class="tool">
+        <div class="tool-copy">
+          <code>cd.full_audit()</code>
+          <h2 data-i18n="tool_audit_t"></h2>
+          <p data-i18n="tool_audit"></p>
+        </div>
+        <div class="box" data-mode="audit">
+          <label class="drop" tabindex="0">
+            <input type="file" class="picker" multiple hidden>
+            <span class="drop-icon"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <strong data-i18n="dropAny"></strong>
+            <span class="drop-hint" data-i18n="dropHint"></span>
+          </label>
+          <ul class="files" aria-live="polite"></ul>
+          <small class="limits"></small>
+        </div>
+      </article>
+    </section>
+    <p class="note" data-i18n="toolsNote"></p>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <a class="logo" href="https://complydoc.io/" target="_blank" rel="noopener" aria-label="complydoc">
+        <img src="/complydoc-dark.svg" alt="complydoc" width="150" height="41">
+      </a>
+      <div class="credits">
+        <p>
+          <span data-i18n="creditEngine">Sanitizing by</span>
+          <a href="https://complydoc.io/" target="_blank" rel="noopener">complydoc</a>,
+          <span data-i18n="creditEngine2">the open source project created by</span>
+          <a href="https://github.com/complydoc/complydoc" target="_blank" rel="noopener">Duarte Cardoso</a>.
+        </p>
+        <p>
+          <span data-i18n="creditSite">This page and its API by</span>
+          <a href="https://github.com/FranDorrego" target="_blank" rel="noopener">Franco Dorrego</a>.
+          <a href="https://github.com/FranDorrego/complydoc/tree/main/server" target="_blank" rel="noopener" data-i18n="source">Source code</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

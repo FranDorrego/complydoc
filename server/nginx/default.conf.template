@@ -62,8 +62,8 @@ server {
         proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
     }
 
-    # The three language pages: always fresh.
-    location ~ ^/(es/|pt/)?(index\.html)?$ {
+    # The pages, in each language: always fresh.
+    location ~ ^/(en/|pt/)?(tools/)?(index\.html)?$ {
         add_header Cache-Control "no-cache" always;
         add_header X-Content-Type-Options "nosniff" always;
         add_header X-Frame-Options "DENY" always;

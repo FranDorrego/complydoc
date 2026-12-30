@@ -7,6 +7,7 @@ broker to run or to lose.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import sqlite3
 import time
@@ -50,13 +51,17 @@ def init() -> None:
     config.ensure_dirs()
     with connect() as conn:
         conn.executescript(_SCHEMA)
+        columns = {row["name"] for row in conn.execute("PRAGMA table_info(jobs)")}
+        if "mode" not in columns:
+            with contextlib.suppress(sqlite3.OperationalError):  # another process got there first
+                conn.execute("ALTER TABLE jobs ADD COLUMN mode TEXT NOT NULL DEFAULT 'redact'")
 
 
-def add(job_id: str, filename: str, size: int) -> None:
+def add(job_id: str, filename: str, size: int, mode: str = "redact") -> None:
     with connect() as conn:
         conn.execute(
-            "INSERT INTO jobs (id, filename, size, created_at) VALUES (?, ?, ?, ?)",
-            (job_id, filename, size, time.time()),
+            "INSERT INTO jobs (id, filename, size, created_at, mode) VALUES (?, ?, ?, ?, ?)",
+            (job_id, filename, size, time.time(), mode),
         )
 
 

@@ -25,10 +25,10 @@ def _on_signal(*_: object) -> None:
     _stop = True
 
 
-def _run(job_id: str) -> tuple[dict[str, object] | None, str | None]:
+def _run(job_id: str, mode: str, filename: str) -> tuple[dict[str, object] | None, str | None]:
     """Sanitise one job. Returns (result, None) or (None, error code)."""
-    source = config.INBOX / f"{job_id}.pdf"
-    target = config.OUTBOX / f"{job_id}.pdf"
+    source = config.upload(job_id)
+    target = config.output(job_id)
     scratch = config.SCRATCH / job_id
     report = scratch / "result.json"
     shutil.rmtree(scratch, ignore_errors=True)
@@ -37,7 +37,17 @@ def _run(job_id: str) -> tuple[dict[str, object] | None, str | None]:
         return None, "failed"
 
     child = subprocess.Popen(
-        [sys.executable, "-m", "app.sanitize", str(source), str(target), str(report), str(scratch)]
+        [
+            sys.executable,
+            "-m",
+            "app.sanitize",
+            str(source),
+            str(target),
+            str(report),
+            str(scratch),
+            mode,
+            filename,
+        ]
     )
     deadline = time.monotonic() + config.JOB_TIMEOUT_SECONDS
     error: str | None = None
@@ -98,7 +108,7 @@ def main() -> None:
 
         job_id = job["id"]
         started = time.monotonic()
-        result, error = _run(job_id)
+        result, error = _run(job_id, job["mode"], job["filename"])
         took = time.monotonic() - started
 
         if error == "interrupted":
@@ -110,9 +120,9 @@ def main() -> None:
             continue
 
         # The upload is no longer needed either way; only the result is kept.
-        (config.INBOX / f"{job_id}.pdf").unlink(missing_ok=True)
+        (config.upload(job_id)).unlink(missing_ok=True)
         if not db.finish(job_id, result=result, error=error):
-            (config.OUTBOX / f"{job_id}.pdf").unlink(missing_ok=True)
+            (config.output(job_id)).unlink(missing_ok=True)
         log.info("job %s %s in %.1fs", job_id[:8], error or "done", took)
 
 

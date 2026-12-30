@@ -90,11 +90,23 @@ curl -X DELETE https://your-domain/api/jobs/pfnax_NdmET08ytoFWVoFf3g
 
 | Method | Path | Returns |
 | --- | --- | --- |
-| `POST` | `/api/jobs?filename=` | `201` and the job. `413` too large, `415` not a PDF, `429` too many uploads, `503` queue full, `507` disk full. |
+| `POST` | `/api/jobs?filename=&mode=` | `201` and the job. `413` too large, `415` wrong file type, `422` unknown mode, `429` too many uploads, `503` queue full, `507` disk full. |
 | `GET` | `/api/jobs/{id}` | The job: `queued`, `processing`, `done` or `failed`. `404` once deleted. |
-| `GET` | `/api/jobs/{id}/download` | The sanitised PDF. `409` until it is ready. |
+| `GET` | `/api/jobs/{id}/download` | The result. `409` until it is ready. |
 | `DELETE` | `/api/jobs/{id}` | `204`. The job and its files are gone. |
-| `GET` | `/api/config` | The limits of this instance. |
+| `GET` | `/api/config` | The limits of this instance and the file types each mode takes. |
+
+### Modes
+
+`mode` picks which of complydoc's functions the file goes through. The page at `/tools/`
+has one box for each.
+
+| `mode` | complydoc call | Takes | Gives back |
+| --- | --- | --- | --- |
+| `redact` (default) | `clean_document(redact=True)` | `.pdf` | A PDF rebuilt from page images with identifiers covered. |
+| `text` | `load()` | `.pdf` `.docx` `.xlsx` `.pptx` `.html` `.md` `.txt` `.eml` | The text, identifiers masked and hidden text removed, as `.txt`. The job says whether hidden instructions were found and how many tokens the text is. |
+| `copy` | `clean_document()` | `.docx` `.xlsx` `.pptx` `.html` `.md` `.txt` `.eml` | The same file, still editable, identifiers masked in place and metadata removed. |
+| `audit` | `full_audit()` | the same as `text` | complydoc's report as JSON, with the readiness score in the job. |
 
 Error codes on a failed job: `encrypted`, `invalid_pdf`, `too_many_pages`,
 `page_too_large`, `out_of_memory`, `timeout`, `failed`.
@@ -193,8 +205,9 @@ server/
 │   ├── people.py         GitHub activity of the two authors, cached for the page
 │   ├── db.py             the queue
 │   └── config.py         settings
-└── web/                  the page: plain HTML, CSS and JS, bundled by Vite
-    ├── index.html
+└── web/                  the pages: plain HTML, CSS and JS, bundled by Vite
+    ├── index.html        the home page: the PDF sanitiser
+    ├── tools.html        every tool, one box each
     ├── src/main.js       uploads, job status, downloads
     ├── src/i18n.js       every string, in English, Spanish and Portuguese
     ├── scripts/prerender.mjs   one HTML per language, sitemap, robots.txt, llms.txt
@@ -215,12 +228,13 @@ npm run dev        # http://localhost:5173, with /api sent to the stack on :8080
 
 The page uses system fonts, and the avatars and contribution calendars in the credits are
 fetched by the server and cached, so a visitor's browser loads nothing from other sites.
-The look (palette, grid, typed line, appear on scroll) follows ArduMaker's fronts.
+The look (palette, grid, typed line, appear on scroll) follows ArduMaker's fronts. A
+button in the header switches between the system's theme, light and dark.
 
 ## Search engines and AI crawlers
 
-`npm run build` ends with `scripts/prerender.mjs`, which writes the page once per language
-(`/`, `/es/`, `/pt/`) with every text already in the HTML, and adds what a crawler reads:
+`npm run build` ends with `scripts/prerender.mjs`, which writes each page once per language
+(Spanish at `/`, English at `/en/`, Portuguese at `/pt/`, and `tools/` under each) with every text already in the HTML, and adds what a crawler reads:
 
 - a title, description, canonical address and `hreflang` alternates per language,
 - Open Graph tags and a share image (`/og.png`),
