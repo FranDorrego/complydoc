@@ -177,7 +177,7 @@ server/
 ├── compose.yaml          the stack
 ├── .env.example          every setting
 ├── Dockerfile            API, worker and cleaner image (complydoc from this checkout)
-├── Dockerfile.web        nginx image with the page
+├── Dockerfile.web        builds the page with Vite, serves it with nginx
 ├── nginx/                reverse proxy configuration
 ├── app/
 │   ├── api.py            HTTP API
@@ -186,8 +186,26 @@ server/
 │   ├── cleaner.py        retention and recovery
 │   ├── db.py             the queue
 │   └── config.py         settings
-└── web/                  the page: index.html, styles.css, app.js, i18n.js (EN, ES, PT)
+└── web/                  the page: plain HTML, CSS and JS, bundled by Vite
+    ├── index.html
+    ├── src/main.js       uploads, job status, downloads
+    ├── src/i18n.js       every string, in English, Spanish and Portuguese
+    ├── src/styles.css
+    └── public/           logos, favicon, robots.txt
 ```
+
+## Work on the page
+
+The Docker build does this for you. To edit the page with hot reload, start the stack,
+then:
+
+```bash
+cd server/web
+npm install
+npm run dev        # http://localhost:5173, with /api sent to the stack on :8080
+```
+
+Fonts are bundled, so the page loads nothing from other sites.
 
 ## Credits and licence
 
