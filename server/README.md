@@ -150,6 +150,10 @@ you expect in a day: an upload is deleted once its copy is ready, the copy after
    ```
 
    Without the first line, uploads over 1 MB fail with `413`.
+5. **Cloudflare.** A subdomain of `arducloud.com` goes through Cloudflare's proxy, which
+   refuses request bodies over 100 MB. Set `MAX_UPLOAD_MB=100` in `.env` there, so the
+   page states the real limit. For the full 500 MB, use a domain of your own whose DNS
+   record is not proxied.
 
 `restart: unless-stopped` brings everything back after a reboot. Check it with:
 
