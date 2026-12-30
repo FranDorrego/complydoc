@@ -2,6 +2,7 @@
 // followed, and the result is offered in the same box. Job ids are kept in localStorage
 // so a reload shows the same lists until the files expire.
 import "./styles.css";
+import "./phone.css";
 import { I18N } from "./i18n.js";
 
 const $ = (id) => document.getElementById(id);
