@@ -98,8 +98,15 @@ main > .wrap + .wrap { margin-top: 72px; }
 /* ---- top bar ---- */
 .top { width: 100%; display: flex; justify-content: space-between; align-items: center; padding-top: 22px; padding-bottom: 8px; }
 .brand { white-space: nowrap; display: inline-flex; align-items: center; gap: 10px; font: 700 18px var(--display); text-decoration: none; letter-spacing: -0.01em; }
-.brand .logo { height: 30px; width: auto; }
-.brand span { padding-left: 12px; border-left: 1.5px solid color-mix(in srgb, var(--ink) 20%, transparent); font-size: 15px; color: var(--muted); }
+.brand { gap: 10px; }
+.mark-in { fill: var(--bg); }
+.masked-by { display: inline-flex; align-items: center; justify-content: center; gap: 7px; align-self: center; padding: 6px 4px 2px; font-size: 12px; color: var(--muted); text-decoration: none; }
+.masked-by img { height: 18px; width: auto; }
+.masked-by:hover { color: var(--ink); }
+.foot .masked-by { color: #a9adc4; font-size: 13px; padding: 0; }
+.foot .masked-by img { height: 22px; }
+.foot .masked-by .on-light { display: none !important; }
+.foot .masked-by .on-dark { display: block !important; }
 .top-right { display: flex; align-items: center; gap: 10px; }
 .langs { display: flex; padding: 3px; border-radius: 8px; background: var(--raised); }
 .langs a { border: 0; background: none; padding: 5px 12px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 600; color: var(--muted); transition: .15s; }
@@ -317,8 +324,7 @@ footer { border-top: 1px solid rgb(255 255 255 / 8%); background: var(--navy); c
   .tool { grid-template-columns: 1fr; gap: 18px; padding: 20px; }
   .paste { flex-direction: column; }
   .paste .btn { align-self: stretch; justify-content: center; }
-  .brand span { display: none; }
-  .faq { padding-bottom: 64px; }
+    .faq { padding-bottom: 64px; }
   .box.over { transform: scale(1.02); }
 }
 @media (prefers-reduced-motion: reduce) {

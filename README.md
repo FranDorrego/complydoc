@@ -19,8 +19,8 @@
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/license-MIT-1a2036?labelColor=5d5a60" alt="MIT license"></a>
 </div>
 
-> **This fork adds a hosted version.** [`server/`](server/) puts a web page and an API in
-> front of complydoc: upload a PDF, download a sanitised copy, nothing to install. One
+> **This fork adds PDF Sanitizer.** [`server/`](server/) is an independent web page that
+> uses complydoc: upload a PDF, download a sanitised copy, nothing to install. One
 > `docker compose up` runs it. complydoc itself is the work of
 > [Duarte Cardoso](https://github.com/complydoc/complydoc) and is unchanged here; the page and
 > API are by [Franco Dorrego](https://github.com/FranDorrego).

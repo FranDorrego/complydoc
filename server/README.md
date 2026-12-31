@@ -64,7 +64,12 @@ browser ──► web (nginx :8080) ──► /            static page (web/)
   and the original upload is deleted as soon as its copy is ready.
 - **Containers are locked down.** Non-root, read-only file system, no capabilities.
 
-## API
+## The page's API
+
+This is what the page talks to. It is not offered as a public API: complydoc is built to
+run on the machine of whoever uses it, and its author keeps a hosted API for a separate,
+paid product. The public site publishes no API reference and does not advertise these
+routes. They are described here for whoever runs the stack on their own server.
 
 A job id is random and unguessable, and it is the only credential. There is no way to
 list jobs.
@@ -111,15 +116,13 @@ has one box for each.
 Error codes on a failed job: `encrypted`, `invalid_pdf`, `too_many_pages`,
 `page_too_large`, `out_of_memory`, `timeout`, `failed`.
 
-Interactive reference: `/api/docs`.
-
 ## Settings
 
 Copy `.env.example` to `.env`. Every line is optional.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `SITE_URL` | `https://complydoc.arducloud.com` | Public address, for canonical links, the sitemap and `llms.txt`. |
+| `SITE_URL` | `https://pdfsanitizer.arducloud.com` | Public address, for canonical links, the sitemap and `llms.txt`. |
 | `WEB_PORT` | `8080` | Port published on the host. |
 | `WEB_BIND` | `0.0.0.0` | Address it is published on. `127.0.0.1` behind a reverse proxy. |
 | `API_REPLICAS` | `2` | API containers. |
@@ -238,7 +241,7 @@ button in the header switches between the system's theme, light and dark.
 
 - a title, description, canonical address and `hreflang` alternates per language,
 - Open Graph tags and a share image (`/og.png`),
-- structured data: `WebApplication` (based on complydoc, by its author), `FAQPage`, `HowTo`,
+- structured data: `WebApplication`, `FAQPage`, `HowTo`,
 - `/sitemap.xml`, `/robots.txt` and `/llms.txt`.
 
 Set `SITE_URL` in `.env` to the public address before building: it goes into all of them.
@@ -247,6 +250,11 @@ Set `SITE_URL` in `.env` to the public address before building: it goes into all
 
 - **complydoc**, the engine: created by Duarte Cardoso. <https://complydoc.io/> ·
   <https://github.com/complydoc/complydoc>
-- **This web interface and API**: Franco Dorrego. <https://github.com/FranDorrego>
+- **This site**: Franco Dorrego. <https://github.com/FranDorrego>
+
+PDF Sanitizer is an independent project, not a complydoc service. At the author's request
+the site carries its own name, logo and domain, and credits the engine with a small
+"Masked by complydoc" mark linking to <https://complydoc.io>. Keep it that way if you run
+your own copy.
 
 MIT, the same licence as complydoc. The name model, Veil 1 Mini, is Apache-2.0.

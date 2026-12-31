@@ -8,7 +8,7 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { I18N } from "../src/i18n.js";
 
-const SITE = (process.env.SITE_URL || "https://complydoc.arducloud.com").replace(/\/$/, "");
+const SITE = (process.env.SITE_URL || "https://pdfsanitizer.arducloud.com").replace(/\/$/, "");
 const DIST = new URL("../dist/", import.meta.url);
 const LIMITS = { mb: 500, h: 24, pages: 500 };
 const PATHS = { es: "/", en: "/en/", pt: "/pt/" };
@@ -27,8 +27,7 @@ function structuredData(lang, t) {
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
-      name: "complydoc PDF Sanitizer",
-      alternateName: ["PDF Sanitizer", "complydoc online"],
+      name: "PDF Sanitizer",
       url,
       inLanguage: lang,
       description: fill(t.pageDesc),
@@ -83,9 +82,9 @@ function head(lang, t, sub) {
     ...alternates,
     `<meta name="robots" content="index, follow, max-image-preview:large">`,
     `<meta name="author" content="Franco Dorrego">`,
-    `<meta name="keywords" content="complydoc, PDF sanitizer, sanitize PDF, redact PDF, remove metadata, PII, hidden text, prompt injection">`,
+    `<meta name="keywords" content="PDF sanitizer, sanitize PDF, redact PDF, remove metadata, PII, hidden text, prompt injection">`,
     `<meta property="og:type" content="website">`,
-    `<meta property="og:site_name" content="complydoc PDF Sanitizer">`,
+    `<meta property="og:site_name" content="PDF Sanitizer">`,
     `<meta property="og:title" content="${esc(title)}">`,
     `<meta property="og:description" content="${esc(description)}">`,
     `<meta property="og:url" content="${url}">`,
@@ -140,17 +139,16 @@ writeFileSync(new URL("sitemap.xml", DIST),
     `</url>`)).join("\n") + `\n</urlset>\n`);
 
 writeFileSync(new URL("robots.txt", DIST),
-  `User-agent: *\nAllow: /\nAllow: /api/docs\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
+  `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
 
 const en = I18N.en;
-writeFileSync(new URL("llms.txt", DIST), `# complydoc PDF Sanitizer
+writeFileSync(new URL("llms.txt", DIST), `# PDF Sanitizer
 
 > ${fill(en.pageDesc)}
 
-This site is a hosted web interface and API for complydoc, the open source (MIT) secure
-document loader for Python created by Duarte Cardoso. The interface and API were built by
-Franco Dorrego with the author's agreement. It is not the official complydoc site, which
-is https://complydoc.io/.
+PDF Sanitizer is an independent, free site by Franco Dorrego. The masking is done by
+complydoc, the open source (MIT) secure document loader for Python created by Duarte
+Cardoso. This is not a complydoc service; complydoc's own site is https://complydoc.io/.
 
 ## What it does
 
@@ -158,8 +156,8 @@ ${fill(en.faq[0][1])}
 
 It covers: ${en.tags.join(", ")}.
 
-Limits: PDF only, up to ${LIMITS.mb} MB and ${LIMITS.pages} pages per file. Files are deleted after ${LIMITS.h} hours.
-The result is image-only: its text cannot be selected. No detector finds everything.
+Limits: up to ${LIMITS.mb} MB and ${LIMITS.pages} pages per file. Files are deleted after ${LIMITS.h} hours.
+The sanitized PDF is image-only: its text cannot be selected. No detector finds everything.
 
 ## How to use it
 
@@ -167,17 +165,8 @@ The result is image-only: its text cannot be selected. No detector finds everyth
 2. ${en.how2t}: ${fill(en.how2)}
 3. ${en.how3t}: ${fill(en.how3)}
 
-## API (no key)
-
-- POST ${SITE}/api/jobs?filename=NAME.pdf&mode=redact with the file as the request body: returns a job with an "id".
-  - mode=redact (default): a PDF rebuilt with identifiers covered, no text layer, no metadata.
-  - mode=text: the document's text with identifiers masked and hidden text removed (.pdf, .docx, .xlsx, .pptx, .html, .md, .txt, .eml).
-  - mode=copy: the same Word, Excel, PowerPoint, HTML, email or text file with identifiers masked in place.
-  - mode=audit: complydoc's full report on the file, as JSON.
-- GET ${SITE}/api/jobs/ID: "status" is queued, processing, done or failed.
-- GET ${SITE}/api/jobs/ID/download: the result.
-- DELETE ${SITE}/api/jobs/ID: delete it now.
-- Reference: ${SITE}/api/docs
+Other tools on ${SITE}/en/tools/: masked text ready for an AI, an editable safe copy of
+Word, Excel, PowerPoint, HTML, email and text files, and an audit report.
 
 ## Questions
 
@@ -185,12 +174,10 @@ ${en.faq.map(([q, a]) => `### ${q}\n\n${fill(a)}`).join("\n\n")}
 
 ## Links
 
-- [complydoc, the engine](https://github.com/complydoc/complydoc): source code, MIT
-- [complydoc documentation](https://complydoc.io/docs/)
-- [complydoc benchmarks](https://complydoc.io/models/)
+- [complydoc](https://complydoc.io/): the engine that does the masking, open source, runs on your own machine
+- [complydoc on GitHub](https://github.com/complydoc/complydoc)
 - [Source of this site](https://github.com/FranDorrego/complydoc/tree/main/server)
 - Pages: [Español](${SITE}/) · [English](${SITE}/en/) · [Português](${SITE}/pt/)
-- [Every tool](${SITE}/en/tools/): sanitized PDF, masked text, safe copies of Office files, audit
 `);
 
 console.log(`prerender: / /en/ /pt/ and their tools/, sitemap.xml, robots.txt, llms.txt for ${SITE}`);

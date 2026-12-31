@@ -48,12 +48,6 @@ function applyLanguage() {
       return item;
     }));
   }
-  if ($("apiSample")) {
-    const o = location.origin;
-    $("apiSample").textContent =
-      `curl -X POST --data-binary @contract.pdf \\\n  "${o}/api/jobs?filename=contract.pdf&mode=redact"\n\n` +
-      `curl ${o}/api/jobs/ID\n\ncurl -OJ ${o}/api/jobs/ID/download`;
-  }
   items.forEach(render);
   drawPeople();
 }

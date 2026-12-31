@@ -4,7 +4,7 @@
   .top { padding-top: 14px; gap: 8px; }
   .top-right { gap: 2px; min-width: 0; }
   .top a.gh, .typed, .scroll-hint, .sub, .note, .stats div, .term, .bio, .graph, .tool code,
-  .tools-head .lead, .cards p, .steps3 p, .drop-hint, .foot .logo, .tool p,
+  .tools-head .lead, .cards p, .steps3 p, .drop-hint, .tool p,
   .person .bio, .person .graph { display: none; }
   .screen { min-height: 0; }
   .langs a { padding: 5px 8px; font-size: 12px; }

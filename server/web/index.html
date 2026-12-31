@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sanitize your PDF into something safe</title>
+  <title>PDF Sanitizer</title>
   <meta name="description" content="Free, open source PDF sanitizer. Masks personal data, removes hidden text and metadata, and gives you back a PDF that is safe to share or send to an AI. Files are deleted after 24 hours.">
   <meta name="theme-color" content="#f5f2ea" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0c0f1c" media="(prefers-color-scheme: dark)">
@@ -16,14 +16,12 @@
 
   <div class="screen">
   <header class="top wrap">
-    <a class="brand" href="/" aria-label="complydoc PDF Sanitizer">
-      <img class="logo on-light" src="/complydoc-light.svg" alt="complydoc" width="116" height="32">
-      <img class="logo on-dark" src="/complydoc-dark.svg" alt="" width="116" height="32">
-      <span>PDF Sanitizer</span>
+    <a class="brand" href="/" aria-label="PDF Sanitizer">
+      <svg class="mark" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect width="24" height="24" rx="6" fill="currentColor"/><path class="mark-in" d="M12 4.5 6.5 6.6v4.2c0 3.5 2.3 6.5 5.5 7.7 3.2-1.2 5.5-4.2 5.5-7.7V6.6L12 4.5Zm-.8 9.9-2.5-2.5 1.1-1.1 1.4 1.4 3.2-3.2 1.1 1.1-4.3 4.3Z"/></svg>
+      PDF Sanitizer
     </a>
     <div class="top-right">
       <a class="api-link nav-tools" href="/tools/" data-href="tools/" data-i18n="navTools">Herramientas</a>
-      <a class="api-link" href="/api/docs">API</a>
       <nav class="langs" aria-label="Idioma">
         <a data-lang="es" href="/" hreflang="es">ES</a>
         <a data-lang="en" href="/en/" hreflang="en">EN</a>
@@ -34,7 +32,7 @@
         <svg class="t-light" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         <svg class="t-dark" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
       </button>
-      <a class="gh" href="https://github.com/complydoc/complydoc" target="_blank" rel="noopener" aria-label="GitHub">
+      <a class="gh" href="https://github.com/FranDorrego/complydoc/tree/main/server" target="_blank" rel="noopener" aria-label="GitHub">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
       </a>
     </div>
@@ -57,6 +55,11 @@
       </label>
       <ul class="files" aria-live="polite"></ul>
       <small class="limits"></small>
+          <a class="masked-by" href="https://complydoc.io" target="_blank" rel="noopener">
+            <span>Masked by</span>
+            <img class="on-light" src="/complydoc-light.svg" alt="complydoc" width="80" height="22">
+            <img class="on-dark" src="/complydoc-dark.svg" alt="" width="80" height="22">
+          </a>
     </div>
   </main>
   <svg class="scroll-hint" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -110,11 +113,12 @@
       <p class="sub" data-i18n="openSub"></p>
       <p class="links">
         <a class="btn" href="/tools/" data-href="tools/" data-i18n="openTools"></a>
-        <a class="btn ghost" href="/api/docs" data-i18n="openApi"></a>
         <a class="btn ghost" href="https://github.com/FranDorrego/complydoc/tree/main/server" target="_blank" rel="noopener" data-i18n="source"></a>
       </p>
     </div>
-    <pre class="term"><code id="apiSample"></code></pre>
+    <pre class="term"><code>git clone https://github.com/FranDorrego/complydoc.git
+cd complydoc/server
+docker compose up -d --build</code></pre>
   </section>
 
   <section class="wrap block faq">
@@ -163,8 +167,10 @@
 
   <footer>
     <div class="wrap foot">
-      <a class="logo" href="https://complydoc.io/" target="_blank" rel="noopener" aria-label="complydoc">
-        <img src="/complydoc-dark.svg" alt="complydoc" width="150" height="41">
+      <a class="masked-by" href="https://complydoc.io" target="_blank" rel="noopener">
+        <span>Masked by</span>
+        <img class="on-light" src="/complydoc-light.svg" alt="complydoc" width="80" height="22">
+        <img class="on-dark" src="/complydoc-dark.svg" alt="" width="80" height="22">
       </a>
       <div class="credits">
         <p>

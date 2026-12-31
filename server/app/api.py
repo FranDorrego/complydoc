@@ -26,11 +26,11 @@ from app import config, db, people
 
 app = FastAPI(
     title="PDF Sanitizer",
-    summary="Upload a PDF, get back a copy that is safe to share. Powered by complydoc.",
+    summary="What the page talks to. Not offered as a public API.",
     version="1.0.0",
-    docs_url="/api/docs",
+    docs_url=None,
     redoc_url=None,
-    openapi_url="/api/openapi.json",
+    openapi_url=None,
 )
 db.init()
 

@@ -5,7 +5,7 @@ COPY web/package.json web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY web/ ./
 # The public address, written into canonical links, the sitemap and llms.txt.
-ARG SITE_URL=https://complydoc.arducloud.com
+ARG SITE_URL=https://pdfsanitizer.arducloud.com
 RUN SITE_URL="$SITE_URL" npm run build
 
 FROM nginxinc/nginx-unprivileged:1.27-alpine
