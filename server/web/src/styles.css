@@ -179,7 +179,7 @@ h1 em {
 .lane { position: absolute; top: 0; bottom: 0; width: 200%; left: 0; }
 .half.after .lane { left: -100%; }
 .flow .sheet {
-  position: absolute; top: 50%; left: -300px; width: 280px; margin-top: -150px; padding: 26px 24px 28px;
+  position: absolute; top: 50%; left: -300px; width: 280px; margin-top: -140px; padding: 24px 24px 26px;
   background: #fffefb; color: #1a2036; border-radius: 14px;
   box-shadow: 0 2px 4px rgb(26 32 54 / 8%), 0 24px 48px -18px rgb(26 32 54 / 35%);
   animation: cross 9s linear infinite;
@@ -189,7 +189,8 @@ h1 em {
 .sheet-head b { width: 28px; height: 28px; border-radius: 8px; background: #1a2036; }
 .sheet-head span { height: 10px; width: 46%; border-radius: 5px; background: #1a2036; }
 .ln { display: flex; gap: 10px; align-items: center; font: 500 12.5px/1 var(--mono); margin-top: 14px; white-space: nowrap; }
-.ln .k { color: #8a8794; width: 44px; flex: none; }
+.ln .k { color: #8a8794; width: 62px; flex: none; }
+.sheet-title { font: 700 16px var(--body); letter-spacing: -0.01em; margin-bottom: 18px; }
 .ln .m { color: transparent; border-radius: 3px; padding: 4px 0; margin: -4px 0; background: repeating-linear-gradient(-45deg, #1a2036 0 2px, #474d68 2px 5px); }
 .ln.filler { height: 8px; border-radius: 4px; background: #e9e5dc; }
 .ln.ghost { color: #c4bfb2; font-style: italic; font-size: 11px; }
