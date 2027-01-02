@@ -231,8 +231,8 @@ npm run dev        # http://localhost:5173, with /api sent to the stack on :8080
 
 The page uses system fonts, and the avatars and contribution calendars in the credits are
 fetched by the server and cached, so a visitor's browser loads nothing from other sites.
-The look (palette, grid, typed line, appear on scroll) follows ArduMaker's fronts. A
-button in the header switches between the system's theme, light and dark.
+The look (palette, grid, typed line, appear on scroll) follows ArduMaker's fronts. The page
+is light by default; a button in the header switches to dark.
 
 ## Search engines and AI crawlers
 

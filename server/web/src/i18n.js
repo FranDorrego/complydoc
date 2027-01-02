@@ -3,7 +3,6 @@ export const I18N = {
   en: {
     navTools: "Tools",
     theme: "Theme",
-    theme_system: "system",
     theme_light: "light",
     theme_dark: "dark",
     openTools: "All the tools",
@@ -102,7 +101,6 @@ export const I18N = {
   es: {
     navTools: "Herramientas",
     theme: "Tema",
-    theme_system: "sistema",
     theme_light: "claro",
     theme_dark: "oscuro",
     openTools: "Todas las herramientas",
@@ -201,7 +199,6 @@ export const I18N = {
   pt: {
     navTools: "Ferramentas",
     theme: "Tema",
-    theme_system: "sistema",
     theme_light: "claro",
     theme_dark: "escuro",
     openTools: "Todas as ferramentas",

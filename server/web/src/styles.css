@@ -1,7 +1,7 @@
 /* The palette of ArduMaker's fronts: a neutral background, surfaces one step up, the
    brand blue for actions and links, green for what went well. All colour comes from here. */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --bg: hsl(0 0% 100%);
   --surface: hsl(0 0% 100%);
   --raised: hsl(260 4% 96%);
@@ -25,22 +25,7 @@
   --body: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
-/* Dark: when the system asks for it and no theme was chosen, or when dark was chosen. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: hsl(220 8% 9%);
-    --surface: hsl(220 7% 14%);
-    --raised: hsl(220 7% 19%);
-    --ink: hsl(220 6% 93%);
-    --muted: hsl(220 5% 70%);
-    --line: hsl(220 6% 19%);
-    --accent-hover: hsl(214 100% 40%);
-    --accent-ink: hsl(214 100% 66%);
-    --accent-soft: hsl(214 100% 66% / 12%);
-    --ok: hsl(118 50% 62%);
-    --bad: #ff8d83;
-  }
-}
+/* Light is the default. Dark applies only when the visitor picks it. */
 :root[data-theme="dark"] {
   --bg: hsl(220 8% 9%);
   --surface: hsl(220 7% 14%);
@@ -54,18 +39,13 @@
   --ok: hsl(118 50% 62%);
   --bad: #ff8d83;
   }
-:root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
 
 /* The logo that suits the theme, and the icon of the theme in use. */
 .on-dark, #theme svg { display: none; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .on-dark { display: block; }
-  :root:not([data-theme="light"]) .on-light { display: none; }
-}
 :root[data-theme="dark"] .on-dark { display: block; }
 :root[data-theme="dark"] .on-light { display: none; }
-#theme[data-now="system"] .t-system, #theme[data-now="light"] .t-light, #theme[data-now="dark"] .t-dark { display: block; }
+#theme[data-now="light"] .t-light, #theme[data-now="dark"] .t-dark { display: block; }
 #theme { border: 0; background: none; cursor: pointer; }
 
 * { box-sizing: border-box; }

@@ -52,24 +52,22 @@ function applyLanguage() {
   drawPeople();
 }
 
-// ---- theme: system, light or dark ------------------------------------------------
+// ---- theme: light unless the visitor picks dark -----------------------------------
 function setUpTheme() {
   const button = $("theme");
-  const order = ["system", "light", "dark"];
-  const current = () => document.documentElement.dataset.theme || "system";
+  const current = () => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
   const label = () => {
     button.dataset.now = current();
     button.title = `${t("theme")}: ${t(`theme_${current()}`)}`;
     button.setAttribute("aria-label", button.title);
   };
   button.onclick = () => {
-    const next = order[(order.indexOf(current()) + 1) % order.length];
-    if (next === "system") {
+    if (current() === "dark") {
       delete document.documentElement.dataset.theme;
       localStorage.removeItem("theme");
     } else {
-      document.documentElement.dataset.theme = next;
-      localStorage.setItem("theme", next);
+      document.documentElement.dataset.theme = "dark";
+      localStorage.setItem("theme", "dark");
     }
     label();
   };

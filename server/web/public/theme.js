@@ -1,5 +1,4 @@
-// Applied before the page paints, so a chosen theme never flashes the other one.
+// Applied before the page paints, so a visitor who chose dark never sees a light flash.
 try {
-  const theme = localStorage.getItem("theme");
-  if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
-} catch { /* no storage: follow the system */ }
+  if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark";
+} catch { /* no storage: stay light */ }
